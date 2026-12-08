@@ -286,7 +286,7 @@ export class Sidebar implements OnChanges {
         top = Math.max(12, bounds.bottom - height);
       }
     }
-    this.flyoutPosition.set({ top: `${top}px`, start: 'var(--skyline-sidebar-rail-width)' });
+    this.flyoutPosition.set({ top: `${top}px`, start: 'var(--akademu-sidebar-rail-width)' });
   }
 
   private overlayPosition(trigger: HTMLElement): { top: string; start: string } {

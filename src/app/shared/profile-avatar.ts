@@ -14,7 +14,7 @@ import { LayoutPreferences } from '../layout/layout-preferences';
     }
   `,
   styles: `
-    :host { display: inline-flex; inline-size: var(--avatar-size, 38px); block-size: var(--avatar-size, 38px); flex-shrink: 0; border-radius: 50%; background: var(--skyline-canvas); color: var(--skyline-text); vertical-align: middle; }
+    :host { display: inline-flex; inline-size: var(--avatar-size, 38px); block-size: var(--avatar-size, 38px); flex-shrink: 0; border-radius: 50%; background: var(--akademu-canvas); color: var(--akademu-text); vertical-align: middle; }
     img, span { inline-size: 100%; block-size: 100%; border-radius: inherit; }
     img { display: block; object-fit: cover; }
     span { display: grid; place-items: center; font-size: 11px; font-weight: 700; }

@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "skyline-template": {
+    "akademu": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -29,7 +29,7 @@
               "src/styles.css"
             ],
             "server": "src/main.server.ts",
-            "outputMode": "server",
+            "outputMode": "static",
             "ssr": {
               "entry": "src/server.ts"
             }
@@ -62,10 +62,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "skyline-template:build:production"
+              "buildTarget": "akademu:build:production"
             },
             "development": {
-              "buildTarget": "skyline-template:build:development"
+              "buildTarget": "akademu:build:development"
             }
           },
           "defaultConfiguration": "development"

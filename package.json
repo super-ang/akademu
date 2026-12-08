@@ -1,13 +1,13 @@
 {
-  "name": "skyline-template",
+  "name": "akademu",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:pages": "ng build --configuration production --base-href /akademu/",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "serve:ssr:skyline-template": "node dist/skyline-template/server/server.mjs"
+    "test": "ng test"
   },
   "prettier": {
     "printWidth": 100,

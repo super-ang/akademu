@@ -24,4 +24,4 @@ interface HeaderContent {
   readonly notifications?: readonly NotificationEntry[];
 }
 
-export const HEADER_CONTENT = new InjectionToken<HeaderContent>('Skyline header content');
+export const HEADER_CONTENT = new InjectionToken<HeaderContent>('Akademu header content');

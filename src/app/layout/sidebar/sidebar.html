@@ -1,6 +1,6 @@
 <aside id="app-sidebar" class="sidebar" [class.compact]="preferences.compact()"
   [class.collapsed]="collapsed() && mode() === 'vertical'"
-  [class.skyline-horizontal-nav]="mode() === 'horizontal'"
+  [class.akademu-horizontal-nav]="mode() === 'horizontal'"
   [style.--sidebar-flyout-top]="flyoutPosition()?.top"
   [style.--sidebar-flyout-start]="flyoutPosition()?.start"
   [style.--sidebar-more-top]="morePosition()?.top"
@@ -45,7 +45,7 @@
           <div id="ui-element-menu" class="submenu" [class.flyout]="isFlyout()">
             @if (isFlyout()) { <h3>UI Element</h3> }
             <div [class.navigation-menu-scroll]="isFlyout()"
-              [style.border-inline-start]="isFlyout() ? '1px solid var(--skyline-sidebar-border)' : null"
+              [style.border-inline-start]="isFlyout() ? '1px solid var(--akademu-sidebar-border)' : null"
               [style.margin-inline-start]="isFlyout() ? '10px' : null"
               [style.padding-inline-start]="isFlyout() ? '8px' : null">
               @for (item of uiItems; track item.path) {
@@ -73,7 +73,7 @@
               <div id="maps-menu" class="submenu" [class.flyout]="isFlyout()">
                 @if (isFlyout()) { <h3>{{ item.label }}</h3> }
                 <div [class.navigation-menu-scroll]="isFlyout()"
-                  [style.border-inline-start]="isFlyout() ? '1px solid var(--skyline-sidebar-border)' : null"
+                  [style.border-inline-start]="isFlyout() ? '1px solid var(--akademu-sidebar-border)' : null"
                   [style.margin-inline-start]="isFlyout() ? '10px' : null"
                   [style.padding-inline-start]="isFlyout() ? '8px' : null">
                   @for (child of item.children; track child.path) {
@@ -117,7 +117,7 @@
           <div id="extra-pages-menu" class="submenu" [class.flyout]="isFlyout()">
             @if (isFlyout()) { <h3>Extra Pages</h3> }
             <div [class.navigation-menu-scroll]="isFlyout()"
-              [style.border-inline-start]="isFlyout() ? '1px solid var(--skyline-sidebar-border)' : null"
+              [style.border-inline-start]="isFlyout() ? '1px solid var(--akademu-sidebar-border)' : null"
               [style.margin-inline-start]="isFlyout() ? '10px' : null"
               [style.padding-inline-start]="isFlyout() ? '8px' : null">
               @for (item of extrasItems; track item.path) {

@@ -4,16 +4,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: var(--skyline-footer-height);
+  min-height: var(--akademu-footer-height);
   padding: 12px 28px;
-  border-top: 1px solid var(--skyline-border);
-  background: var(--skyline-surface);
-  color: var(--skyline-muted);
+  border-top: 1px solid var(--akademu-border);
+  background: var(--akademu-surface);
+  color: var(--akademu-muted);
   font-size: 12px;
 }
-.footer strong { color: var(--skyline-text); }
+.footer strong { color: var(--akademu-text); }
 .footer-tagline { display: inline-flex; align-items: center; gap: 8px; }
-.footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--skyline-sky); }
+.footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--akademu-sky); }
 @media (max-width: 767px) {
   .footer { justify-content: center; padding-inline: 14px; text-align: center; font-size: 11px; }
   .footer-tagline { display: none; }

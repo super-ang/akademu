@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 
-export const LAYOUT_STORAGE_KEY = 'skyline.layout.preferences';
+export const LAYOUT_STORAGE_KEY = 'akademu.layout.preferences';
 export type SidebarMode = 'vertical' | 'horizontal';
 export const COLOR_PRESETS = {
   default: {
@@ -168,7 +168,7 @@ export class LayoutPreferences {
     try {
       stored = this.storage().getItem(LAYOUT_STORAGE_KEY);
     } catch (error) {
-      console.error('Skyline: unable to read layout preferences from localStorage.', error);
+      console.error('Akademu: unable to read layout preferences from localStorage.', error);
       this.storageIssue.set('read');
       return;
     }
@@ -179,12 +179,12 @@ export class LayoutPreferences {
     try {
       preferences = JSON.parse(stored);
     } catch (error) {
-      console.error('Skyline: invalid layout preferences JSON.', error);
+      console.error('Akademu: invalid layout preferences JSON.', error);
       this.storageIssue.set('invalid');
       return;
     }
     if (!isSavedPreferences(preferences)) {
-      console.error('Skyline: invalid stored layout preferences.');
+      console.error('Akademu: invalid stored layout preferences.');
       this.storageIssue.set('invalid');
       return;
     }
@@ -201,7 +201,7 @@ export class LayoutPreferences {
     try {
       this.storage().setItem(LAYOUT_STORAGE_KEY, JSON.stringify(preferences));
     } catch (error) {
-      console.error('Skyline: unable to save layout preferences to localStorage.', error);
+      console.error('Akademu: unable to save layout preferences to localStorage.', error);
       this.storageIssue.set('write');
       return;
     }
