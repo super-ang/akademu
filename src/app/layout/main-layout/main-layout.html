@@ -1,0 +1,35 @@
+<div class="layout" [class.compact]="preferences.compact()" [attr.dir]="preferences.rtl() ? 'rtl' : 'ltr'">
+  @if (preferences.storageIssue()) {
+    <div class="storage-notice" role="alert">
+      <p>{{ preferences.storageMessage() }}</p>
+      <div>
+        <button type="button" (click)="preferences.retrySave()">{{ preferences.text('Coba simpan lagi', 'Retry saving') }}</button>
+        <button type="button" (click)="preferences.storageIssue.set(null)">{{ preferences.text('Tutup', 'Dismiss') }}</button>
+      </div>
+    </div>
+  }
+  <a class="skip-link" href="#main-content">{{ preferences.text('Lewati ke konten', 'Skip to content') }}</a>
+  @if (mobileOpen() && !horizontal()) {
+    <button type="button" class="sidebar-backdrop" (click)="closeMobileSidebar()"
+      [attr.aria-label]="preferences.text('Tutup sidebar', 'Close sidebar')"></button>
+  }
+  @if (!horizontal()) {
+    <div class="sidebar-panel" [class.is-collapsed]="!desktopOpen()"
+      [class.mobile-open]="mobileOpen()" [inert]="isMobile() && !mobileOpen()">
+      <app-sidebar [collapsed]="!isMobile() && !desktopOpen()" (navigate)="closeMobileSidebar()" />
+    </div>
+  }
+
+  <div class="workspace" [inert]="mobileOpen() && !horizontal()">
+    <app-header [sidebarExpanded]="sidebarExpanded()" (sidebarToggle)="toggleSidebar()" />
+    @if (horizontal()) {
+      <div class="horizontal-navigation">
+        <app-sidebar mode="horizontal" (navigate)="closeMobileSidebar()" />
+      </div>
+    }
+    <main id="main-content" class="main-content" tabindex="-1">
+      <router-outlet />
+    </main>
+    <app-footer />
+  </div>
+</div>

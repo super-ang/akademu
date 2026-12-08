@@ -1,0 +1,215 @@
+<aside id="app-sidebar" class="sidebar" [class.compact]="preferences.compact()"
+  [class.collapsed]="collapsed() && mode() === 'vertical'"
+  [class.skyline-horizontal-nav]="mode() === 'horizontal'"
+  [style.--sidebar-flyout-top]="flyoutPosition()?.top"
+  [style.--sidebar-flyout-start]="flyoutPosition()?.start"
+  [style.--sidebar-more-top]="morePosition()?.top"
+  [style.--sidebar-more-start]="morePosition()?.start">
+  <a class="sidebar-logo" routerLink="/" (click)="navigate.emit()" [attr.aria-label]="'Akademu - ' + homeLabel">
+    <span class="logo-mark" aria-hidden="true">A<span class="logo-dot">.</span></span>
+    <span class="logo-text">Akademu</span>
+  </a>
+
+  <nav class="sidebar-navigation" [attr.aria-label]="preferences.text('Navigasi utama', 'Main navigation')"
+    (scroll)="onNavigationScroll()" (mouseover)="positionMenuTooltip($event)" (focusin)="positionMenuTooltip($event)">
+    <section aria-labelledby="main-label">
+      <h2 id="main-label" class="menu-label">MAIN</h2>
+      @for (item of mainItems; track item.path) {
+        <a class="menu-item horizontal-item" [routerLink]="item.path" routerLinkActive="active"
+          [class.in-more]="isOverflow($index)" [inert]="isOverflow($index)"
+          [attr.aria-hidden]="isOverflow($index) ? 'true' : null"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }" ariaCurrentWhenActive="page"
+          [attr.aria-label]="item.label" (click)="navigate.emit()">
+          <app-icon [name]="item.icon" /><span class="menu-text">{{ item.label }}</span>
+        </a>
+      }
+    </section>
+
+    @if (uiItems.length || componentItems.length) {
+    <section aria-labelledby="component-label">
+      <h2 id="component-label" class="menu-label">COMPONENT</h2>
+      @if (uiItems.length) {
+      <div class="ui-section horizontal-item" data-navigation-group="ui" [class.flyout-open]="isFlyout() && flyoutOpen()"
+        [class.in-more]="isOverflow(mainItems.length)" [inert]="isOverflow(mainItems.length)"
+        [attr.aria-hidden]="isOverflow(mainItems.length) ? 'true' : null"
+        (mouseenter)="openFlyout()" (mouseleave)="closeFlyout(false, 'ui')"
+        (focusout)="onMenuFocusOut($event)">
+        <button type="button" class="menu-item submenu-toggle" aria-label="UI Element"
+          [class.section-active]="currentPath().startsWith('/ui-elements/')"
+          (click)="toggleUi()"
+          [attr.aria-expanded]="isFlyout() ? flyoutOpen() : uiExpanded()" aria-controls="ui-element-menu">
+          <app-icon name="components" /><span class="menu-text">UI Element</span>
+          <app-icon class="chevron" [class.expanded]="isFlyout() ? flyoutOpen() : uiExpanded()" name="chevron" />
+        </button>
+        @if (isFlyout() ? flyoutOpen() : uiExpanded()) {
+          <div id="ui-element-menu" class="submenu" [class.flyout]="isFlyout()">
+            @if (isFlyout()) { <h3>UI Element</h3> }
+            <div [class.navigation-menu-scroll]="isFlyout()"
+              [style.border-inline-start]="isFlyout() ? '1px solid var(--skyline-sidebar-border)' : null"
+              [style.margin-inline-start]="isFlyout() ? '10px' : null"
+              [style.padding-inline-start]="isFlyout() ? '8px' : null">
+              @for (item of uiItems; track item.path) {
+                <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+                  (click)="closeFlyout(); navigate.emit()">{{ item.label }}</a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      }
+      @for (item of componentItems; track item.path) {
+        @if (item.children) {
+          <div class="ui-section maps-section horizontal-item" data-navigation-group="maps" [class.flyout-open]="isFlyout() && mapsFlyoutOpen()"
+            [class.in-more]="isOverflow(componentStart + $index)" [inert]="isOverflow(componentStart + $index)"
+            [attr.aria-hidden]="isOverflow(componentStart + $index) ? 'true' : null"
+            (mouseenter)="openFlyout('maps')" (mouseleave)="closeFlyout(false, 'maps')" (focusout)="onMenuFocusOut($event)">
+            <button type="button" class="menu-item submenu-toggle maps-toggle" [attr.aria-label]="item.label"
+              [class.section-active]="currentPath().startsWith('/maps/')" (click)="toggleMaps()"
+              [attr.aria-expanded]="isFlyout() ? mapsFlyoutOpen() : mapsExpanded()" aria-controls="maps-menu">
+              <app-icon [name]="item.icon" /><span class="menu-text">{{ item.label }}</span>
+              <app-icon class="chevron" [class.expanded]="isFlyout() ? mapsFlyoutOpen() : mapsExpanded()" name="chevron" />
+            </button>
+            @if (isFlyout() ? mapsFlyoutOpen() : mapsExpanded()) {
+              <div id="maps-menu" class="submenu" [class.flyout]="isFlyout()">
+                @if (isFlyout()) { <h3>{{ item.label }}</h3> }
+                <div [class.navigation-menu-scroll]="isFlyout()"
+                  [style.border-inline-start]="isFlyout() ? '1px solid var(--skyline-sidebar-border)' : null"
+                  [style.margin-inline-start]="isFlyout() ? '10px' : null"
+                  [style.padding-inline-start]="isFlyout() ? '8px' : null">
+                  @for (child of item.children; track child.path) {
+                    <a [routerLink]="child.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+                      (click)="closeFlyout(); navigate.emit()">{{ child.label }}</a>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+        <a class="menu-item horizontal-item" [routerLink]="item.path" routerLinkActive="active"
+          [class.in-more]="isOverflow(componentStart + $index)"
+          [inert]="isOverflow(componentStart + $index)"
+          [attr.aria-hidden]="isOverflow(componentStart + $index) ? 'true' : null"
+          ariaCurrentWhenActive="page" [attr.aria-label]="item.label" (click)="navigate.emit()">
+          <app-icon [name]="item.icon" /><span class="menu-text">{{ item.label }}</span>
+        </a>
+        }
+      }
+    </section>
+    }
+    @if (extrasItems.length) {
+    <section aria-labelledby="extras-label">
+      <h2 id="extras-label" class="menu-label">EXTRAS</h2>
+      <div class="ui-section extras-section horizontal-item" data-navigation-group="extras"
+        [class.flyout-open]="isFlyout() && extrasFlyoutOpen()"
+        [class.in-more]="isOverflow(extrasStart)" [inert]="isOverflow(extrasStart)"
+        [attr.aria-hidden]="isOverflow(extrasStart) ? 'true' : null"
+        (mouseenter)="openFlyout('extras')" (mouseleave)="closeFlyout(false, 'extras')"
+        (focusout)="onMenuFocusOut($event)">
+        <button type="button" class="menu-item submenu-toggle extras-toggle"
+          [class.section-active]="extrasActive()" aria-label="Extra Pages"
+          (click)="toggleExtras()"
+          [attr.aria-expanded]="isFlyout() ? extrasFlyoutOpen() : extrasExpanded()"
+          aria-controls="extra-pages-menu">
+          <app-icon name="file" /><span class="menu-text">Extra Pages</span>
+          <app-icon class="chevron" [class.expanded]="isFlyout() ? extrasFlyoutOpen() : extrasExpanded()" name="chevron" />
+        </button>
+        @if (isFlyout() ? extrasFlyoutOpen() : extrasExpanded()) {
+          <div id="extra-pages-menu" class="submenu" [class.flyout]="isFlyout()">
+            @if (isFlyout()) { <h3>Extra Pages</h3> }
+            <div [class.navigation-menu-scroll]="isFlyout()"
+              [style.border-inline-start]="isFlyout() ? '1px solid var(--skyline-sidebar-border)' : null"
+              [style.margin-inline-start]="isFlyout() ? '10px' : null"
+              [style.padding-inline-start]="isFlyout() ? '8px' : null">
+              @for (item of extrasItems; track item.path) {
+                <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+                  (click)="closeFlyout(); navigate.emit()">{{ item.label }}</a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+    }
+    @if (mode() === 'horizontal' && hasMoreMenu) {
+      <div class="more-section" (focusout)="onMenuFocusOut($event)">
+        <button type="button" class="menu-item more-toggle" (click)="toggleMore()"
+          [class.section-active]="overflowActive()" [attr.aria-expanded]="moreOpen()"
+          aria-controls="more-navigation-menu">
+          <span>More</span><app-icon class="chevron" [class.expanded]="moreOpen()" name="chevron" />
+        </button>
+        @if (moreOpen()) {
+          <div id="more-navigation-menu" class="more-menu" role="group"
+            [attr.aria-label]="preferences.text('Menu lainnya', 'More navigation')">
+            <div class="navigation-menu-scroll">
+              @if (overflowMain().length) { <h3 class="more-label">MAIN</h3> }
+              @for (item of overflowMain(); track item.path) {
+                <a class="menu-item" [routerLink]="item.path" routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: item.path === '/' }" ariaCurrentWhenActive="page"
+                  (click)="closeMore(); navigate.emit()">
+                  <app-icon [name]="item.icon" /><span>{{ item.label }}</span>
+                </a>
+              }
+              @if (overflowUi() || overflowComponents().length) { <h3 class="more-label">COMPONENT</h3> }
+              @if (overflowUi()) {
+                <button type="button" class="menu-item more-ui-toggle"
+                  [class.section-active]="currentPath().startsWith('/ui-elements/')"
+                  (click)="uiExpanded.set(!uiExpanded())"
+                  [attr.aria-expanded]="uiExpanded()" aria-controls="more-ui-element-menu">
+                  <app-icon name="components" /><span>UI Element</span>
+                  <app-icon class="chevron" [class.expanded]="uiExpanded()" name="chevron" />
+                </button>
+                @if (uiExpanded()) {
+                  <div id="more-ui-element-menu" class="submenu">
+                    @for (item of uiItems; track item.path) {
+                      <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+                        (click)="closeMore(); navigate.emit()">{{ item.label }}</a>
+                    }
+                  </div>
+                }
+              }
+              @for (item of overflowComponents(); track item.path) {
+                @if (item.children) {
+                  <button type="button" class="menu-item more-maps-toggle" [class.section-active]="currentPath().startsWith('/maps/')"
+                    (click)="mapsExpanded.set(!mapsExpanded())" [attr.aria-expanded]="mapsExpanded()" aria-controls="more-maps-menu">
+                    <app-icon [name]="item.icon" /><span>{{ item.label }}</span><app-icon class="chevron" [class.expanded]="mapsExpanded()" name="chevron" />
+                  </button>
+                  @if (mapsExpanded()) {
+                    <div id="more-maps-menu" class="submenu">
+                      @for (child of item.children; track child.path) {
+                        <a [routerLink]="child.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+                          (click)="closeMore(); navigate.emit()">{{ child.label }}</a>
+                      }
+                    </div>
+                  }
+                } @else {
+                <a class="menu-item" [routerLink]="item.path" routerLinkActive="active"
+                  ariaCurrentWhenActive="page" (click)="closeMore(); navigate.emit()">
+                  <app-icon [name]="item.icon" /><span>{{ item.label }}</span>
+                </a>
+                }
+              }
+              @if (overflowExtras().length) { <h3 class="more-label">EXTRAS</h3> }
+              @if (overflowExtras().length) {
+                <button type="button" class="menu-item more-extra-pages-toggle"
+                  [class.section-active]="extrasActive()" (click)="extrasExpanded.set(!extrasExpanded())"
+                  [attr.aria-expanded]="extrasExpanded()" aria-controls="more-extra-pages-menu">
+                  <app-icon name="file" /><span>Extra Pages</span>
+                  <app-icon class="chevron" [class.expanded]="extrasExpanded()" name="chevron" />
+                </button>
+                @if (extrasExpanded()) {
+                  <div id="more-extra-pages-menu" class="submenu">
+                    @for (item of overflowExtras(); track item.path) {
+                      <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+                        (click)="closeMore(); navigate.emit()">{{ item.label }}</a>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </nav>
+  <div class="sidebar-bottom"><span class="status-dot"></span><span class="sidebar-caption">{{ preferences.text('Belajar, lalu kerjakan soal', 'Learn, then practice') }}</span></div>
+</aside>

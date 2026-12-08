@@ -1,0 +1,62 @@
+<header class="catalog-intro">
+  <div class="intro-text">
+    <h1>{{ preferences.text('Mau belajar apa hari ini?', 'What do you want to study today?') }}</h1>
+    <p class="muted">
+      {{ preferences.text('Pilih jenis ujian yang sedang kamu siapkan. Setiap materi punya dua tahap yang bisa kamu ulang kapan saja.', 'Pick the test you are preparing for. Every subject has two stages you can repeat at any time.') }}
+    </p>
+  </div>
+  <ol class="stage-legend" [attr.aria-label]="preferences.text('Tahapan di setiap materi', 'Stages in every subject')">
+    <li>
+      <span class="bubble filled" aria-hidden="true">1</span>
+      <div>
+        <strong>{{ preferences.text('Belajar', 'Learn') }}</strong>
+        <p>{{ preferences.text('Penjelasan materi, contoh soal, dan pembahasannya.', 'Lesson explanations, worked examples, and their solutions.') }}</p>
+      </div>
+    </li>
+    <li>
+      <span class="bubble" aria-hidden="true">2</span>
+      <div>
+        <strong>{{ preferences.text('Kerjakan soal', 'Practice questions') }}</strong>
+        <p>{{ preferences.text('Soal bertimer dengan daftar nomor di samping. Simpan kapan saja, kirim saat siap.', 'Timed questions with a number list alongside. Save any time, submit when ready.') }}</p>
+      </div>
+    </li>
+  </ol>
+</header>
+
+<section aria-labelledby="catalog-title">
+  <h2 id="catalog-title" class="catalog-title">{{ preferences.text('Pilihan ilmu', 'Subjects') }}</h2>
+  <ul class="subject-grid">
+    @for (subject of subjects; track subject.id) {
+      <li>
+        <article class="card subject-card" [attr.aria-labelledby]="'subject-' + subject.id">
+          <div class="subject-head">
+            <span class="subject-icon"><app-icon [name]="subject.icon" /></span>
+            <h3 [id]="'subject-' + subject.id">{{ subject.name }}</h3>
+          </div>
+          <p class="subject-summary">{{ t(subject.summary) }}</p>
+          <p class="subject-audience">{{ t(subject.audience) }}</p>
+          <dl class="subject-facts">
+            <div><dt>{{ preferences.text('Soal', 'Questions') }}</dt><dd>{{ subject.questionCount }}</dd></div>
+            <div><dt>{{ preferences.text('Waktu', 'Time') }}</dt><dd>{{ subject.durationMinutes }} {{ preferences.text('menit', 'min') }}</dd></div>
+            <div><dt>{{ preferences.text('Bagian', 'Sections') }}</dt><dd>{{ subject.parts }}</dd></div>
+          </dl>
+          @if (statuses()[subject.id]; as status) {
+            <p class="subject-status" role="status">{{ status }}</p>
+          }
+          <div class="subject-actions">
+            <a class="btn" [routerLink]="['/materi', subject.id]"
+              [attr.aria-label]="preferences.text('Mulai dari materi ' + subject.name, 'Start with the ' + subject.name + ' lesson')">
+              <app-icon name="book" />{{ preferences.text('Mulai dari materi', 'Start with the lesson') }}
+            </a>
+            <a class="btn soft" [routerLink]="['/materi', subject.id, 'soal']"
+              [attr.aria-label]="preferences.text('Langsung kerjakan soal ' + subject.name, 'Go straight to ' + subject.name + ' practice')">
+              {{ preferences.text('Langsung ke soal', 'Go to practice') }}
+            </a>
+          </div>
+        </article>
+      </li>
+    } @empty {
+      <li class="card empty">{{ preferences.text('Belum ada materi yang tersedia.', 'No subjects are available yet.') }}</li>
+    }
+  </ul>
+</section>

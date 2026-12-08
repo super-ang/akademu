@@ -1,0 +1,257 @@
+<header class="header" [class.header-tooltips-hidden]="tooltipsHidden()">
+  <div class="skyline-header-brand">
+    @if (preferences.sidebarMode() === 'vertical') {
+      <button type="button" class="icon-button sidebar-toggle tooltip-trigger" (click)="sidebarToggle.emit()"
+        [attr.aria-label]="sidebarExpanded() ? preferences.text('Tutup sidebar', 'Close sidebar') : preferences.text('Buka sidebar', 'Open sidebar')"
+        aria-describedby="header-tooltip-sidebar"
+        [attr.aria-expanded]="sidebarExpanded()" aria-controls="app-sidebar">
+        <app-icon name="menu" />
+        <span id="header-tooltip-sidebar" class="header-tooltip" role="tooltip">{{ sidebarExpanded() ? preferences.text('Tutup sidebar', 'Close sidebar') : preferences.text('Buka sidebar', 'Open sidebar') }}</span>
+      </button>
+    }
+    @if (preferences.sidebarMode() === 'horizontal') {
+      <a class="skyline-header-logo" routerLink="/" [attr.aria-label]="'Akademu - ' + homeLabel">
+        <span class="logo-word">Akademu</span><span class="logo-short" aria-hidden="true">A.</span>
+      </a>
+    }
+  </div>
+
+  <div class="header-actions">
+    <form class="search" [class.search-active]="activePanel() === 'search'" role="search" (submit)="search($event)">
+      <button type="submit" class="icon-button tooltip-trigger" data-panel="search"
+        [attr.aria-label]="preferences.text('Cari menu', 'Search menus')"
+        aria-describedby="header-tooltip-search"
+        [attr.aria-expanded]="activePanel() === 'search'" aria-controls="header-popover">
+        <app-icon name="search" />
+        <span id="header-tooltip-search" class="header-tooltip" role="tooltip">{{ preferences.text('Cari menu', 'Search menus') }}</span>
+      </button>
+      <input #searchInput type="search"
+        [attr.aria-label]="preferences.text('Cari menu', 'Search menus')"
+        [placeholder]="preferences.text('Cari menu...', 'Search menus...')"
+        [value]="query()" (input)="query.set(searchInput.value); activePanel.set('search')"
+        (focus)="activePanel.set('search')" aria-controls="header-popover"
+        [attr.aria-expanded]="activePanel() === 'search'" />
+    </form>
+
+    <button type="button" class="icon-button language-button tooltip-trigger" data-panel="language"
+      (click)="togglePanel('language')" [attr.aria-label]="preferences.text('Bahasa', 'Language')"
+      aria-describedby="header-tooltip-language"
+      [attr.aria-expanded]="activePanel() === 'language'" aria-controls="header-popover">
+      <ng-container [ngTemplateOutlet]="languageFlag"
+        [ngTemplateOutletContext]="{ $implicit: preferences.language() }" />
+      <span class="language-code">{{ preferences.language().toUpperCase() }}</span>
+      <span id="header-tooltip-language" class="header-tooltip" role="tooltip">{{ preferences.text('Bahasa', 'Language') }}</span>
+    </button>
+
+    @if (showNotifications) {
+    <button type="button" class="icon-button notification-toggle tooltip-trigger" data-panel="notifications"
+      (click)="togglePanel('notifications')" [attr.aria-label]="notificationLabel()"
+      aria-describedby="header-tooltip-notifications"
+      [attr.aria-expanded]="activePanel() === 'notifications'" aria-controls="header-popover">
+      <app-icon name="bell" />
+      @if (unreadCount()) { <span class="notification-count" aria-hidden="true">{{ unreadCount() }}</span> }
+      <span id="header-tooltip-notifications" class="header-tooltip" role="tooltip">{{ notificationLabel() }}</span>
+    </button>
+    }
+
+    @if (profile(); as user) {
+    <button type="button" class="profile-button tooltip-trigger" data-panel="profile"
+      (click)="togglePanel('profile')" [attr.aria-label]="preferences.text('Profil', 'Profile')"
+      aria-describedby="header-tooltip-profile"
+      [attr.aria-expanded]="activePanel() === 'profile'" aria-controls="header-popover">
+      <ng-container [ngTemplateOutlet]="profileAvatar" [ngTemplateOutletContext]="{ $implicit: user }" />
+      <span class="profile-name">{{ user.name }}</span>
+      <span id="header-tooltip-profile" class="header-tooltip" role="tooltip">{{ preferences.text('Profil', 'Profile') }}</span>
+    </button>
+    }
+
+    <button type="button" class="icon-button settings-button tooltip-trigger" data-panel="settings"
+      (click)="togglePanel('settings')" [attr.aria-label]="preferences.text('Pengaturan', 'Settings')"
+      aria-describedby="header-tooltip-settings"
+      [attr.aria-expanded]="activePanel() === 'settings'" aria-controls="header-popover">
+      <app-icon name="settings" />
+      <span id="header-tooltip-settings" class="header-tooltip" role="tooltip">{{ preferences.text('Pengaturan', 'Settings') }}</span>
+    </button>
+  </div>
+
+  @if (activePanel(); as panel) {
+    <section id="header-popover" class="header-popover" [class.search-popover]="panel === 'search'"
+      [class.notification-popover]="panel === 'notifications'"
+      aria-labelledby="popover-title">
+      <div class="popover-heading">
+        <h2 id="popover-title">
+          @switch (panel) {
+            @case ('search') { {{ preferences.text('Pencarian menu', 'Menu search') }} }
+            @case ('language') { {{ preferences.text('Bahasa', 'Language') }} }
+            @case ('notifications') { {{ preferences.text('Notifikasi', 'Notifications') }} }
+            @case ('profile') { {{ preferences.text('Profil', 'Profile') }} }
+            @case ('settings') { {{ preferences.text('Pengaturan', 'Settings') }} }
+          }
+        </h2>
+        <button type="button" class="icon-button" (click)="closePanel(true)"
+          [attr.aria-label]="preferences.text('Tutup panel', 'Close panel')">
+          <app-icon name="close" />
+        </button>
+      </div>
+      @switch (panel) {
+        @case ('search') {
+          <div class="search-results">
+            @for (item of searchResults(); track item.path) {
+              <a [routerLink]="item.path" (click)="closePanel(true)">
+                <app-icon [name]="item.icon" /><span>{{ item.label }}</span>
+                <app-icon name="chevron" />
+              </a>
+            } @empty {
+              <p role="status">{{ preferences.text('Menu tidak ditemukan.', 'No menus found.') }}</p>
+            }
+          </div>
+        }
+        @case ('language') {
+          <div class="language-options">
+            <button type="button" [attr.aria-pressed]="preferences.language() === 'id'"
+              (click)="preferences.language.set('id')">
+              <ng-container [ngTemplateOutlet]="languageFlag" [ngTemplateOutletContext]="{ $implicit: 'id' }" />
+              ID <span>Bahasa Indonesia</span>
+            </button>
+            <button type="button" [attr.aria-pressed]="preferences.language() === 'en'"
+              (click)="preferences.language.set('en')">
+              <ng-container [ngTemplateOutlet]="languageFlag" [ngTemplateOutletContext]="{ $implicit: 'en' }" />
+              EN <span>English</span>
+            </button>
+          </div>
+        }
+        @case ('notifications') {
+          <div class="notification-actions">
+            <span role="status">{{ unreadCount() }} {{ preferences.text('belum dibaca', 'unread') }}</span>
+            <button type="button" [disabled]="unreadCount() === 0" (click)="markAllNotificationsRead()">{{ preferences.text('Tandai semua dibaca', 'Mark all as read') }}</button>
+          </div>
+          <ul class="notification-list">
+            @for (notification of notifications(); track notification.id) {
+              <li>
+                <a class="notification-item" [class.unread]="!notification.read" [attr.data-notification]="notification.id"
+                  [routerLink]="notification.path" (click)="openNotification(notification.id)">
+                  <app-profile-avatar [profile]="notification.actor" [showTooltip]="false" />
+                  <span class="notification-body">
+                    <span class="notification-top"><strong>{{ notification.actor.name }}</strong>
+                      @if (!notification.read) { <span class="notification-unread" role="img" [attr.aria-label]="preferences.text('Belum dibaca', 'Unread')"></span> }
+                    </span>
+                    <span class="notification-title">{{ preferences.text(notification.title.id, notification.title.en) }}</span>
+                    <span class="notification-message">{{ preferences.text(notification.message.id, notification.message.en) }}</span>
+                    <span class="notification-meta"><app-icon [name]="notification.icon" />{{ notification.source }}<span>{{ preferences.text(notification.time.id, notification.time.en) }}</span></span>
+                  </span>
+                </a>
+              </li>
+            } @empty {
+              <li class="empty-state"><app-icon name="bell" /><p>{{ preferences.text('Belum ada notifikasi.', 'No notifications yet.') }}</p></li>
+            }
+          </ul>
+        }
+        @case ('profile') {
+          @if (profile(); as user) {
+          <div class="profile-summary">
+            <ng-container [ngTemplateOutlet]="profileAvatar" [ngTemplateOutletContext]="{ $implicit: user }" />
+            <div><strong>{{ user.name }}</strong><p>Administrator</p></div>
+          </div>
+          <p class="panel-note">{{ user.email }}</p>
+          @if (avatarLoadFailed()) {
+            <p class="panel-note" role="status">{{ preferences.text('Foto profil tidak dapat dimuat dari internet.', 'The profile photo could not be loaded from the internet.') }}</p>
+          }
+          <button type="button" class="profile-logout" (click)="logout()">
+            {{ preferences.text('Keluar', 'Sign out') }}
+          </button>
+          }
+        }
+        @case ('settings') {
+          <div class="settings-content">
+            <fieldset class="skyline-theme-options">
+              <legend>{{ preferences.text('Warna Kustom', 'Custom Colors') }}</legend>
+              <div class="color-options">
+                @for (color of colorOptions; track color.id) {
+                  <label class="color-option">
+                    <input type="radio" name="skyline-color" [value]="color.id"
+                      [checked]="preferences.colorPreset() === color.id"
+                      (change)="preferences.colorPreset.set(color.id)" />
+                    <span class="color-swatch" [style.background]="color.color" [style.color]="color.contrast" aria-hidden="true">
+                      @if (preferences.colorPreset() === color.id) { <app-icon name="check" /> }
+                    </span>
+                    <span>{{ color.label }}</span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+            <fieldset class="skyline-theme-options">
+              <legend>{{ preferences.text('Mode tampilan', 'Appearance') }}</legend>
+              <div class="skyline-theme-choices">
+                <label>
+                  <input type="radio" name="skyline-theme" value="light"
+                    [checked]="preferences.theme() === 'light'" (change)="preferences.theme.set('light')" />
+                  <span>Light Mode</span>
+                </label>
+                <label>
+                  <input type="radio" name="skyline-theme" value="dark"
+                    [checked]="preferences.theme() === 'dark'" (change)="preferences.theme.set('dark')" />
+                  <span>Dark Mode</span>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset class="skyline-theme-options">
+              <legend>{{ preferences.text('Mode sidebar', 'Sidebar mode') }}</legend>
+              <div class="skyline-theme-choices">
+                <label>
+                  <input type="radio" name="skyline-sidebar-mode" value="vertical"
+                    [checked]="preferences.sidebarMode() === 'vertical'"
+                    (change)="preferences.sidebarMode.set('vertical')" />
+                  <span>Vertical</span>
+                </label>
+                <label>
+                  <input type="radio" name="skyline-sidebar-mode" value="horizontal"
+                    [checked]="preferences.sidebarMode() === 'horizontal'"
+                    (change)="preferences.sidebarMode.set('horizontal')" />
+                  <span>Horizontal</span>
+                </label>
+              </div>
+            </fieldset>
+            <label class="setting">
+              <span>RTL Mode</span>
+              <input #rtl id="rtl-setting" type="checkbox" [checked]="preferences.rtl()"
+                (change)="preferences.rtl.set(rtl.checked)" />
+            </label>
+            <label class="setting">
+              <span>{{ preferences.text('Tampilan ringkas', 'Compact layout') }}</span>
+              <input #compact id="compact-setting" type="checkbox" [checked]="preferences.compact()"
+                (change)="preferences.compact.set(compact.checked)" />
+            </label>
+          </div>
+          <p class="panel-note">{{ preferences.text('Preferensi dan bahasa disimpan otomatis di browser ini.', 'Preferences and language are saved automatically in this browser.') }}</p>
+        }
+      }
+    </section>
+  }
+</header>
+
+<ng-template #languageFlag let-language>
+  <svg class="language-flag" [attr.data-language]="language" viewBox="0 0 60 40"
+    aria-hidden="true" focusable="false">
+    @if (language === 'id') {
+      <path fill="#FFFFFF" d="M0 0h60v40H0z" />
+      <path fill="#FF0000" d="M0 0h60v20H0z" />
+    } @else {
+      <path fill="#012169" d="M0 0h60v40H0z" />
+      <path stroke="#FFFFFF" stroke-width="12" d="m0 0 60 40M60 0 0 40" />
+      <path stroke="#C8102E" stroke-width="5" d="m0 0 60 40M60 0 0 40" />
+      <path fill="#FFFFFF" d="M23 0h14v40H23zM0 13h60v14H0z" />
+      <path fill="#C8102E" d="M26 0h8v40h-8zM0 16h60v8H0z" />
+    }
+  </svg>
+</ng-template>
+
+<ng-template #profileAvatar let-user>
+  <span class="avatar">
+    @if (avatarLoadFailed() || !user.photoUrl) {
+      <span role="img" [attr.aria-label]="user.initials" [attr.title]="user.name">{{ user.initials }}</span>
+    } @else {
+      <img [src]="user.photoUrl" [alt]="user.name" width="34" height="34" decoding="async"
+        referrerpolicy="no-referrer" (error)="avatarLoadFailed.set(true)" />
+    }
+  </span>
+</ng-template>

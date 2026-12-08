@@ -1,0 +1,37 @@
+<main class="login-shell">
+  <section class="login-card" aria-labelledby="login-title">
+    <a class="login-brand" routerLink="/">
+      <span class="login-mark" aria-hidden="true">A<span class="login-dot">.</span></span>
+      <span class="login-name">Akademu</span>
+    </a>
+
+    <header class="login-intro">
+      <p class="eyebrow">{{ preferences.text('Akses paket', 'Package access') }}</p>
+      <h1 id="login-title">{{ preferences.text('Masuk untuk mulai belajar', 'Sign in to start learning') }}</h1>
+      <p class="muted">{{ preferences.text('Paket latihan hanya bisa dibuka setelah kamu masuk.', 'Practice packages unlock after you sign in.') }}</p>
+    </header>
+
+    <form (submit)="submit($event)" novalidate>
+      <label class="field">
+        <span>{{ preferences.text('Username', 'Username') }}</span>
+        <input name="username" type="text" autocomplete="username" required autofocus
+          [value]="username()" (input)="username.set($any($event.target).value)" />
+      </label>
+      <label class="field">
+        <span>{{ preferences.text('Password', 'Password') }}</span>
+        <input name="password" type="password" autocomplete="current-password" required
+          [value]="password()" (input)="password.set($any($event.target).value)" />
+      </label>
+      @if (error(); as message) {
+        <p class="field-error" role="alert">{{ message }}</p>
+      }
+      <button class="login-submit" type="submit">{{ preferences.text('Masuk', 'Sign in') }}</button>
+    </form>
+
+    <p class="demo-hint">
+      {{ preferences.text('Akun demo:', 'Demo account:') }}
+      <code>{{ demo.username }}</code> / <code>{{ demo.password }}</code>
+    </p>
+    <a class="back-link" routerLink="/">{{ preferences.text('Kembali ke beranda', 'Back to home') }}</a>
+  </section>
+</main>

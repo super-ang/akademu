@@ -1,0 +1,20 @@
+:host { display: block; flex-shrink: 0; }
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--skyline-footer-height);
+  padding: 12px 28px;
+  border-top: 1px solid var(--skyline-border);
+  background: var(--skyline-surface);
+  color: var(--skyline-muted);
+  font-size: 12px;
+}
+.footer strong { color: var(--skyline-text); }
+.footer-tagline { display: inline-flex; align-items: center; gap: 8px; }
+.footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--skyline-sky); }
+@media (max-width: 767px) {
+  .footer { justify-content: center; padding-inline: 14px; text-align: center; font-size: 11px; }
+  .footer-tagline { display: none; }
+}

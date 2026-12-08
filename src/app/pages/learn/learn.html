@@ -1,0 +1,114 @@
+@if (subject(); as subject) {
+  <app-feature-page [pageTitle]="subject.name" [description]="t(subject.summary)"
+    [group]="preferences.text('Tahap 1 · Belajar', 'Stage 1 · Learn')">
+    <app-stage-steps [subject]="subject" current="learn" />
+
+    <div class="learn-layout">
+      <div class="learn-main">
+        <article class="card lesson-sheet" aria-labelledby="lesson-title">
+          <header class="sheet-header">
+            <h2 id="lesson-title">{{ preferences.text('Materi', 'Lesson') }}</h2>
+            <p class="muted">{{ t(subject.audience) }}</p>
+          </header>
+          @for (lesson of subject.lessons; track lesson.id; let i = $index) {
+            <section class="lesson-section" [attr.aria-labelledby]="'materi-' + lesson.id">
+              <h3 [id]="'materi-' + lesson.id" tabindex="-1">
+                <span class="section-number" aria-hidden="true">{{ i + 1 }}</span>{{ t(lesson.title) }}
+              </h3>
+              @for (paragraph of lesson.paragraphs; track $index) {
+                <p>{{ t(paragraph) }}</p>
+              }
+              @if (lesson.points?.length) {
+                <ul class="lesson-points">
+                  @for (point of lesson.points; track $index) { <li>{{ t(point) }}</li> }
+                </ul>
+              }
+            </section>
+          }
+        </article>
+
+        <section class="examples" aria-labelledby="contoh-soal">
+          <h2 id="contoh-soal" tabindex="-1">{{ preferences.text('Contoh soal dan pembahasan', 'Worked examples') }}</h2>
+          <p class="muted examples-intro">
+            {{ preferences.text('Coba jawab dulu di kepala, lalu buka pembahasannya.', 'Try to answer in your head first, then open the explanation.') }}
+          </p>
+          @for (example of subject.examples; track example.id; let i = $index) {
+            <article class="card example" [attr.aria-labelledby]="example.id + '-title'">
+              <p class="example-label" [id]="example.id + '-title'">
+                {{ preferences.text('Contoh', 'Example') }} {{ i + 1 }} <span aria-hidden="true">·</span> {{ t(example.topic) }}
+              </p>
+              <p class="example-prompt" dir="auto"><app-question-text [text]="t(example.prompt)" /></p>
+              <ol class="example-options">
+                @for (option of example.options; track $index; let o = $index) {
+                  <li><span class="bubble" aria-hidden="true">{{ letters[o] }}</span><span dir="auto">{{ t(option) }}</span></li>
+                }
+              </ol>
+              <details class="explanation">
+                <summary>{{ preferences.text('Lihat jawaban dan pembahasan', 'Show answer and explanation') }}</summary>
+                <div class="explanation-body">
+                  <p class="answer-line">
+                    <span class="bubble filled" aria-hidden="true">{{ letters[example.answer] }}</span>
+                    <span>{{ example.points ? preferences.text('Pilihan bernilai tertinggi:', 'Highest-scoring option:') : preferences.text('Jawaban:', 'Answer:') }} <strong>{{ letters[example.answer] }}. {{ t(example.options[example.answer]) }}</strong></span>
+                  </p>
+                  <p>{{ t(example.explanation) }}</p>
+                  @if (example.points; as points) {
+                    <p class="muted">
+                      {{ preferences.text('Nilai tiap pilihan:', 'Points per option:') }}
+                      @for (value of points; track $index; let last = $last) {
+                        {{ letters[$index] }} = {{ value }}@if (!last) {,}
+                      }
+                    </p>
+                  }
+                </div>
+              </details>
+            </article>
+          }
+        </section>
+      </div>
+
+      <aside class="learn-aside" [attr.aria-label]="preferences.text('Navigasi materi', 'Lesson navigation')">
+        <div class="card toc">
+          <h2>{{ preferences.text('Di halaman ini', 'On this page') }}</h2>
+          <ol>
+            @for (lesson of subject.lessons; track lesson.id) {
+              <li><button type="button" (click)="jumpTo('materi-' + lesson.id)">{{ t(lesson.title) }}</button></li>
+            }
+            <li><button type="button" (click)="jumpTo('contoh-soal')">{{ preferences.text('Contoh soal dan pembahasan', 'Worked examples') }}</button></li>
+          </ol>
+        </div>
+
+        <section class="card next-stage" aria-labelledby="next-stage-title">
+          <h2 id="next-stage-title">{{ preferences.text('Tahap 2: Kerjakan soal', 'Stage 2: Practice') }}</h2>
+          <p class="muted">
+            {{ subject.questionCount }} {{ preferences.text('soal pilihan ganda', 'multiple-choice questions') }}
+            ({{ subject.parts }}), {{ subject.durationMinutes }} {{ preferences.text('menit', 'minutes') }}.
+            {{ preferences.text('Timer mulai berjalan saat halaman soal dibuka.', 'The timer starts when you open the question page.') }}
+          </p>
+          <p class="format-note">{{ t(subject.formatNote) }}</p>
+          @if (attemptStatus(); as status) {
+            <p class="attempt-status" role="status">{{ status.text }}</p>
+          }
+          <a class="btn" routerLink="soal">
+            <app-icon name="pencil" />
+            @if (attemptStatus()?.submitted) {
+              {{ preferences.text('Lihat hasil latihan', 'View practice result') }}
+            } @else if (attemptStatus()) {
+              {{ preferences.text('Lanjutkan mengerjakan', 'Continue practice') }}
+            } @else {
+              {{ preferences.text('Mulai kerjakan soal', 'Start practice') }}
+            }
+          </a>
+        </section>
+      </aside>
+    </div>
+  </app-feature-page>
+} @else {
+  <app-feature-page [pageTitle]="preferences.text('Materi tidak ditemukan', 'Subject not found')"
+    [description]="preferences.text('Alamat ini tidak cocok dengan materi mana pun.', 'This address does not match any subject.')"
+    [group]="preferences.text('Belajar', 'Learn')">
+    <div class="card empty-state" role="alert">
+      <p>{{ preferences.text('Periksa kembali tautannya, atau pilih materi dari daftar.', 'Check the link again, or choose a subject from the list.') }}</p>
+      <a class="btn" routerLink="/">{{ preferences.text('Kembali ke daftar materi', 'Back to the subject list') }}</a>
+    </div>
+  </app-feature-page>
+}

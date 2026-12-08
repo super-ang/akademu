@@ -1,0 +1,44 @@
+.catalog-intro {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 40px; align-items: end;
+  margin-bottom: 32px; padding-bottom: 28px; border-bottom: 1px solid var(--skyline-border);
+}
+.intro-text { display: grid; gap: 10px; }
+.intro-text h1 { margin: 0; font-size: 32px; letter-spacing: -.4px; line-height: 1.25; }
+.intro-text p { max-width: 56ch; font-size: 14px; }
+.stage-legend { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.stage-legend li { display: flex; align-items: flex-start; gap: 12px; }
+.stage-legend strong { font-size: 13px; }
+.stage-legend p { color: var(--skyline-muted); font-size: 12px; line-height: 1.5; }
+
+.catalog-title { margin-bottom: 14px; font-size: 16px; }
+.subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.subject-grid > li { display: flex; min-width: 0; }
+.subject-card { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+.card.subject-card > p { margin: 0; }
+.subject-head { display: flex; align-items: center; gap: 12px; }
+.subject-head h3 { font-size: 18px; }
+.subject-icon {
+  display: inline-grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0;
+  border: 1px solid var(--skyline-border); border-radius: 10px; background: var(--skyline-canvas); color: var(--skyline-text);
+}
+.subject-icon app-icon { width: 22px; height: 22px; }
+.card.subject-card > .subject-summary { color: var(--skyline-text); font-size: 13px; line-height: 1.6; }
+.subject-audience { font-size: 12px; line-height: 1.5; }
+.subject-facts {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px 18px; margin: 0;
+  padding-block: 12px; border-block: 1px dashed var(--skyline-border);
+}
+.subject-facts dt { color: var(--skyline-muted); font-size: 11px; }
+.subject-facts dd { margin: 2px 0 0; font-size: 13px; font-weight: 700; }
+.card.subject-card > .subject-status { padding: 8px 10px; border-radius: 7px; background: var(--skyline-canvas); color: var(--skyline-text); font-size: 12px; }
+.subject-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.subject-actions .btn { flex: 1 1 auto; min-height: 44px; }
+.subject-actions app-icon { width: 16px; height: 16px; }
+
+@media (max-width: 900px) {
+  .catalog-intro { grid-template-columns: minmax(0, 1fr); align-items: start; }
+}
+@media (max-width: 599px) {
+  .intro-text h1 { font-size: 26px; }
+  .subject-grid { grid-template-columns: minmax(0, 1fr); }
+}

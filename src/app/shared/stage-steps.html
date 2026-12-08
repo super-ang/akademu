@@ -1,0 +1,29 @@
+<nav class="stage-steps" [attr.aria-label]="preferences.text('Tahapan belajar', 'Learning stages')">
+  <ol>
+    <li>
+      <a class="step" [class.active]="current() === 'learn'" [routerLink]="['/materi', subject().id]"
+        [attr.aria-current]="current() === 'learn' ? 'step' : null">
+        <span class="step-bubble" aria-hidden="true">
+          @if (current() === 'practice') { <app-icon name="check" /> } @else { 1 }
+        </span>
+        <span class="step-text">
+          <strong>{{ preferences.text('Belajar', 'Learn') }}</strong>
+          <small>{{ preferences.text('Materi, contoh soal, dan pembahasan', 'Lessons, worked examples, and explanations') }}</small>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="step" [class.active]="current() === 'practice'" [routerLink]="['/materi', subject().id, 'soal']"
+        [attr.aria-current]="current() === 'practice' ? 'step' : null">
+        <span class="step-bubble" aria-hidden="true">2</span>
+        <span class="step-text">
+          <strong>{{ preferences.text('Kerjakan soal', 'Practice questions') }}</strong>
+          <small>
+            {{ subject().questionCount }} {{ preferences.text('soal', 'questions') }},
+            {{ subject().durationMinutes }} {{ preferences.text('menit', 'minutes') }}
+          </small>
+        </span>
+      </a>
+    </li>
+  </ol>
+</nav>

@@ -1,0 +1,46 @@
+<div class="select-field">
+  <button #trigger type="button" class="select-trigger" [id]="controlId()" role="combobox"
+    aria-haspopup="listbox" [attr.aria-label]="label()" [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="controlId() + '-list'" [attr.aria-invalid]="invalid()" [attr.aria-describedby]="describedBy()" [disabled]="disabled()"
+    (click)="toggle()" (keydown)="onTriggerKey($event)">
+    <span>{{ selectionLabel() }}</span><app-icon name="chevron" />
+  </button>
+  @if (expanded()) {
+    <div #menu class="select-menu" popover="manual" [class.above]="above()" [style.max-height.px]="menuHeight()"
+      [style.left.px]="menuLeft()" [style.width.px]="menuWidth()"
+      [style.top.px]="above() ? null : menuTop()" [style.bottom.px]="above() ? menuBottom() : null">
+      @if (searchable()) {
+        <div class="select-search"><app-icon name="search" /><input #searchInput type="search"
+          [value]="query()" (input)="query.set(searchInput.value)" (keydown)="onSearchKey($event)"
+          [attr.aria-label]="preferences.text('Cari ', 'Search ') + label()"
+          [attr.aria-controls]="controlId() + '-list'"
+          [placeholder]="preferences.text('Cari opsi...', 'Search options...')" autocomplete="off"></div>
+      }
+      <div class="select-options" [id]="controlId() + '-list'" role="listbox"
+        [attr.aria-label]="label()" [attr.aria-multiselectable]="multiple() ? 'true' : null">
+        @for (option of filtered(); track option.id; let i = $index) {
+          <button #optionButton type="button" role="option" tabindex="-1" class="select-option"
+            [attr.aria-selected]="values().includes(option.id)" (click)="choose(option.id)"
+            (keydown)="onOptionKey($event, i)">
+            @if (multiple()) { <span class="option-checkbox" aria-hidden="true">@if (values().includes(option.id)) { <app-icon name="check" /> }</span> }
+            <span>{{ option.name }}</span>
+            @if (!multiple() && values().includes(option.id)) { <app-icon name="check" /> }
+          </button>
+        }
+      </div>
+      @if (filtered().length === 0) { <p class="select-empty" role="status">{{ preferences.text('Opsi tidak ditemukan.', 'No options found.') }}</p> }
+      @if (multiple()) {
+        <div class="select-footer"><span>{{ selectionLabel() }}</span><button type="button"
+          [disabled]="selected().length === 0" (click)="clear()">{{ preferences.text('Hapus semua', 'Clear all') }}</button></div>
+      }
+    </div>
+  }
+</div>
+@if (multiple() && selected().length) {
+  <div class="selected-tags">
+    @for (option of selected(); track option.id) {
+      <span class="selected-tag">{{ option.name }}<button type="button" [disabled]="disabled()"
+        [attr.aria-label]="preferences.text('Hapus ', 'Remove ') + option.name" (click)="choose(option.id)"><app-icon name="close" /></button></span>
+    }
+  </div>
+}

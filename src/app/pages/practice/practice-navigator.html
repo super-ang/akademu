@@ -1,0 +1,38 @@
+@if (groups().length > 1) {
+  <div class="section-tabs" role="group" [attr.aria-label]="preferences.text('Pilih bagian soal', 'Choose a question section')">
+    @for (group of groups(); track group.section.id) {
+      <button type="button" [attr.aria-pressed]="group.section.id === shownGroup().section.id"
+        [attr.aria-label]="group.section.name + ', ' + group.answered + ' ' + preferences.text('dari', 'of') + ' ' + group.indices.length + ' ' + preferences.text('dijawab', 'answered')"
+        (click)="shownSection.set(group.section.id)">
+        <span class="tab-name">{{ group.section.name }}</span>
+        <span class="tab-count">{{ group.answered }}/{{ group.indices.length }}</span>
+      </button>
+    }
+  </div>
+}
+
+@if (shownGroup(); as group) {
+  <nav id="question-numbers" class="numbers" tabindex="-1"
+    [attr.aria-label]="preferences.text('Nomor soal ', 'Question numbers, ') + t(group.section.title)">
+    <p class="range">
+      {{ t(group.section.title) }} <span aria-hidden="true">·</span>
+      {{ preferences.text('soal', 'questions') }} {{ group.indices[0] + 1 }}–{{ group.indices[group.indices.length - 1] + 1 }}
+    </p>
+    <ol>
+      @for (index of group.indices; track index) {
+        <li>
+          <button type="button" class="number" [class.answered]="isAnswered(index)" [class.flagged]="isFlagged(index)"
+            [class.current]="index === currentIndex()" [attr.aria-current]="index === currentIndex() ? 'step' : null"
+            [attr.aria-label]="numberLabel(index)" (click)="select.emit(index)">{{ index + 1 }}</button>
+        </li>
+      }
+    </ol>
+  </nav>
+}
+
+<ul class="legend" [attr.aria-label]="preferences.text('Keterangan', 'Legend')">
+  <li><span class="number sample answered" aria-hidden="true"></span>{{ preferences.text('Dijawab', 'Answered') }}</li>
+  <li><span class="number sample" aria-hidden="true"></span>{{ preferences.text('Belum', 'Not yet') }}</li>
+  <li><span class="number sample flagged" aria-hidden="true"></span>{{ preferences.text('Ragu-ragu', 'Flagged') }}</li>
+  <li><span class="number sample current" aria-hidden="true"></span>{{ preferences.text('Sedang dibuka', 'Open now') }}</li>
+</ul>

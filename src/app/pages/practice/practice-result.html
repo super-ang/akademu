@@ -1,0 +1,127 @@
+<div class="results">
+  <section class="card result-summary" aria-labelledby="result-heading">
+    <div class="result-score">
+      <h2 id="result-heading" tabindex="-1">{{ preferences.text('Hasil latihan', 'Practice result') }}</h2>
+      @if (attempt().submitted?.reason === 'timeout') {
+        <p class="feedback" role="status">
+          {{ preferences.text('Waktu habis, jadi jawabanmu dikirim otomatis.', 'Time ran out, so your answers were submitted automatically.') }}
+        </p>
+      }
+      <p class="score-value"><strong>{{ score().points }}</strong><span>/{{ score().maxPoints }}</span></p>
+      <p class="muted">
+        {{ pointsAreCount() ? preferences.text('jawaban benar', 'correct answers') : preferences.text('nilai total', 'total score') }}
+        · {{ score().answered }} {{ preferences.text('dari', 'of') }} {{ score().total }} {{ preferences.text('dijawab', 'answered') }}
+        · {{ preferences.text('waktu', 'time') }} {{ timeUsed() }}
+      </p>
+      @if (score().passed !== null) {
+        <p class="badge verdict" [class.success]="score().passed" [class.danger]="!score().passed">
+          <app-icon [name]="score().passed ? 'check' : 'close'" />
+          {{ score().passed
+            ? preferences.text('Memenuhi ambang batas semua subtes', 'Meets every subtest threshold')
+            : preferences.text('Belum memenuhi ambang batas', 'Below the thresholds') }}
+        </p>
+      }
+    </div>
+
+    <ul class="section-scores" [attr.aria-label]="preferences.text('Nilai per bagian', 'Score per section')">
+      @for (item of score().sections; track item.section.id) {
+        <li>
+          <span class="section-name">{{ item.section.name }}</span>
+          <strong>{{ item.points }}<span>/{{ item.maxPoints }}</span></strong>
+          @if (item.section.passingScore !== undefined) {
+            <span class="threshold">
+              {{ preferences.text('Ambang', 'Threshold') }} {{ item.section.passingScore }} ·
+              @if (item.passed) {
+                <app-icon name="check" />{{ preferences.text('Memenuhi', 'Met') }}
+              } @else {
+                <app-icon name="close" />{{ preferences.text('Belum', 'Not met') }}
+              }
+            </span>
+          } @else {
+            <span class="threshold">{{ item.correct }} {{ preferences.text('benar dari', 'correct of') }} {{ item.total }}</span>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (score().passed !== null) {
+      <p class="threshold-note">{{ t(subject().formatNote) }}</p>
+    }
+
+    <div class="result-actions">
+      <button type="button" class="btn" (click)="restart.emit()">
+        <app-icon name="refresh" />{{ preferences.text('Ulangi latihan', 'Retake practice') }}
+      </button>
+      <a class="btn soft" [routerLink]="['/materi', subject().id]">
+        <app-icon name="book" />{{ preferences.text('Baca materi lagi', 'Read the lesson again') }}
+      </a>
+    </div>
+  </section>
+
+  <section class="card review" aria-labelledby="review-heading">
+    <div class="review-head">
+      <h2 id="review-heading">{{ preferences.text('Pembahasan', 'Explanations') }}</h2>
+      <div class="filters">
+        @if (subject().sections.length > 1) {
+          <div class="segmented" role="group" [attr.aria-label]="preferences.text('Pilih bagian', 'Choose a section')">
+            <button type="button" [attr.aria-pressed]="sectionFilter() === 'all'" (click)="sectionFilter.set('all')">
+              {{ preferences.text('Semua bagian', 'All sections') }}
+            </button>
+            @for (section of subject().sections; track section.id) {
+              <button type="button" [attr.aria-pressed]="sectionFilter() === section.id" (click)="sectionFilter.set(section.id)">{{ section.name }}</button>
+            }
+          </div>
+        }
+        <div class="segmented" role="group" [attr.aria-label]="preferences.text('Filter pembahasan', 'Filter explanations')">
+          <button type="button" [attr.aria-pressed]="statusFilter() === 'all'" (click)="statusFilter.set('all')">
+            {{ preferences.text('Semua soal', 'All questions') }}
+          </button>
+          <button type="button" [attr.aria-pressed]="statusFilter() === 'review'" (click)="statusFilter.set('review')">
+            {{ preferences.text('Perlu diulas', 'Needs review') }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="review-count muted" role="status">
+      {{ visibleReview().length }} {{ preferences.text('soal ditampilkan', 'questions shown') }}
+    </p>
+    <ol class="review-list">
+      @for (item of visibleReview(); track item.question.id) {
+        <li class="review-item">
+          <div class="review-item-head">
+            <h3>{{ preferences.text('Soal', 'Question') }} {{ item.index + 1 }}</h3>
+            <span class="badge" [class.success]="item.status === 'correct'" [class.danger]="item.status === 'wrong'">
+              @switch (item.status) {
+                @case ('correct') { <app-icon name="check" />{{ item.section.scoring === 'weighted' ? preferences.text('Nilai', 'Score') + ' 5/5' : preferences.text('Benar', 'Correct') }} }
+                @case ('partial') { {{ preferences.text('Nilai', 'Score') }} {{ item.points }}/5 }
+                @case ('wrong') { <app-icon name="close" />{{ preferences.text('Salah', 'Wrong') }} }
+                @default { {{ preferences.text('Tidak dijawab', 'Not answered') }} }
+              }
+            </span>
+            <span class="review-topic">{{ item.section.name }} · {{ t(item.question.topic) }}</span>
+          </div>
+          <p class="review-prompt" dir="auto"><app-question-text [text]="t(item.question.prompt)" /></p>
+          <ul class="review-options">
+            @for (option of item.question.options; track $index; let o = $index) {
+              <li [class.key]="o === item.question.answer" [class.chosen-wrong]="o === item.chosen && o !== item.question.answer">
+                <span class="bubble" [class.filled]="o === item.chosen" aria-hidden="true">{{ letters[o] }}</span>
+                <span class="option-text" dir="auto">{{ t(option) }}</span>
+                @if (item.question.points; as points) {
+                  <span class="option-tag" [class.subtle]="o !== item.question.answer">{{ preferences.text('Nilai', 'Score') }} {{ points[o] }}</span>
+                } @else if (o === item.question.answer) {
+                  <span class="option-tag"><app-icon name="check" />{{ preferences.text('Kunci', 'Key') }}</span>
+                }
+                @if (o === item.chosen) {
+                  <span class="option-tag subtle">{{ preferences.text('Jawabanmu', 'Your answer') }}</span>
+                }
+              </li>
+            }
+          </ul>
+          <p class="review-explanation"><strong>{{ preferences.text('Pembahasan:', 'Explanation:') }}</strong> {{ t(item.question.explanation) }}</p>
+        </li>
+      } @empty {
+        <li class="empty">{{ preferences.text('Tidak ada soal yang perlu diulas di bagian ini.', 'There is nothing to review in this section.') }}</li>
+      }
+    </ol>
+  </section>
+</div>
