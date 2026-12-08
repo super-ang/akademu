@@ -33,8 +33,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test
+        run: npm test -- --watch=false
+
       - name: Build Angular
-        run: npm run build -- --configuration production --base-href /akademu/
+        run: npm run build:pages
+
+      - name: Add SPA fallback
+        run: cp dist/akademu/browser/index.html dist/akademu/browser/404.html
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v6
