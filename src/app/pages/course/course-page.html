@@ -1,0 +1,133 @@
+@if (course(); as course) {
+  <app-feature-page [pageTitle]="course.name" [description]="t(course.tagline)"
+    [group]="preferences.text('Kategori belajar', 'Learning category')">
+    <section class="card course-summary" [attr.aria-labelledby]="'course-summary-' + course.id">
+      <div class="summary-media">
+        <app-icon [name]="course.icon" />
+        <img [src]="course.imageUrl" [alt]="t(course.imageAlt)" (error)="hideBrokenImage($event)" />
+      </div>
+      <div class="summary-body">
+        <p class="eyebrow">{{ preferences.text('Progres belajarmu', 'Your learning progress') }}</p>
+        <div class="summary-head">
+          <h2 [id]="'course-summary-' + course.id">{{ preferences.text('Materi ' + course.name, course.name + ' materials') }}</h2>
+          <span class="badge" [class.success]="allCompleted()">
+            {{ completedCount() }}/{{ course.materials.length }} {{ preferences.text('selesai', 'done') }}
+          </span>
+        </div>
+        <div class="progress-track" role="progressbar" [attr.aria-valuenow]="completedCount()" aria-valuemin="0"
+          [attr.aria-valuemax]="course.materials.length"
+          [attr.aria-label]="preferences.text('Progres materi', 'Material progress')">
+          <span [style.width.%]="course.materials.length ? (completedCount() / course.materials.length) * 100 : 0"></span>
+        </div>
+        <p class="summary-note">
+          {{ preferences.text('Materi terbuka satu per satu. Selesaikan tes pemahaman di setiap materi untuk membuka ujian akhir.', 'Materials unlock one by one. Finish each comprehension test to unlock the final exam.') }}
+        </p>
+      </div>
+    </section>
+
+    <section class="materials" aria-labelledby="materials-title">
+      <header class="section-heading">
+        <div>
+          <p class="eyebrow">{{ preferences.text('Belajar bertahap', 'Step by step') }}</p>
+          <h2 id="materials-title">{{ preferences.text('Susunan materi', 'Material order') }}</h2>
+        </div>
+        <a class="text-link" routerLink="/">{{ preferences.text('Kembali ke beranda', 'Back to home') }}</a>
+      </header>
+
+      <ol class="material-list">
+        @for (view of materialViews(); track view.material.id) {
+          <li>
+            <article class="card material-card" [class.completed]="view.completed" [class.locked]="!view.unlocked"
+              [attr.aria-labelledby]="'material-' + view.material.id">
+              <span class="material-number" aria-hidden="true">
+                @if (view.completed) {
+                  <app-icon name="check" />
+                } @else if (!view.unlocked) {
+                  <app-icon name="lock" />
+                } @else {
+                  {{ view.index + 1 }}
+                }
+              </span>
+              <div class="material-body">
+                <div class="material-head">
+                  <h3 [id]="'material-' + view.material.id">
+                    {{ preferences.text('Materi', 'Material') }} {{ view.index + 1 }}: {{ t(view.material.title) }}
+                  </h3>
+                  @if (view.completed) {
+                    <span class="badge success"><app-icon name="check" />{{ preferences.text('Selesai', 'Completed') }}</span>
+                  } @else if (!view.unlocked) {
+                    <span class="badge"><app-icon name="lock" />{{ preferences.text('Terkunci', 'Locked') }}</span>
+                  } @else {
+                    <span class="badge info">{{ preferences.text('Siap dipelajari', 'Ready to learn') }}</span>
+                  }
+                </div>
+                <p>{{ t(view.material.description) }}</p>
+                <p class="material-meta">
+                  <span>{{ view.material.questions.length }} {{ preferences.text('soal tes pemahaman', 'comprehension questions') }}</span>
+                  @if (!view.unlocked) {
+                    <span>{{ preferences.text('Selesaikan materi sebelumnya dulu.', 'Finish the previous material first.') }}</span>
+                  } @else if (view.completed) {
+                    <span>{{ preferences.text('Kamu bisa membuka materi ini lagi untuk mengulas jawaban.', 'You can reopen this material to review your answers.') }}</span>
+                  }
+                </p>
+              </div>
+              <div class="material-action">
+                @if (view.unlocked) {
+                  <a class="btn" [class.soft]="view.completed" [routerLink]="['/belajar', course.id, 'materi', view.material.id]">
+                    {{ view.completed ? preferences.text('Review materi', 'Review material') : preferences.text('Mulai materi', 'Start material') }}
+                    <app-icon name="chevron" />
+                  </a>
+                } @else {
+                  <button type="button" class="btn soft" disabled>
+                    <app-icon name="lock" />{{ preferences.text('Belum terbuka', 'Not unlocked') }}
+                  </button>
+                }
+              </div>
+            </article>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="card exam-card" [class.unlocked]="allCompleted()" aria-labelledby="exam-title">
+      <div class="exam-copy">
+        <p class="eyebrow">{{ preferences.text('Ujian akhir', 'Final exam') }}</p>
+        <h2 id="exam-title">{{ preferences.text('Ujian ' + course.name, course.name + ' exam') }}</h2>
+        <p class="muted">
+          {{ preferences.text('Kerjakan seluruh soal dengan waktu terbatas. Waktu baru berjalan setelah kamu mengonfirmasi untuk mulai.', 'Answer all questions within the time limit. The timer only starts after you confirm.') }}
+        </p>
+        <dl class="exam-facts">
+          <div><dt>{{ preferences.text('Soal', 'Questions') }}</dt><dd>{{ course.examQuestionCount }}</dd></div>
+          <div><dt>{{ preferences.text('Waktu', 'Time') }}</dt><dd>{{ course.examDurationMinutes }} {{ preferences.text('menit', 'minutes') }}</dd></div>
+          <div><dt>{{ preferences.text('Syarat', 'Requirement') }}</dt><dd>{{ preferences.text('Semua materi selesai', 'All materials completed') }}</dd></div>
+        </dl>
+        @if (!allCompleted()) {
+          <p class="exam-locked" role="status">
+            <app-icon name="lock" />
+            {{ preferences.text('Ujian masih terkunci. Selesaikan ' + (course.materials.length - completedCount()) + ' materi lagi.', 'The exam is still locked. Finish ' + (course.materials.length - completedCount()) + ' more materials.') }}
+          </p>
+        }
+      </div>
+      <div class="exam-action">
+        @if (allCompleted()) {
+          <a class="btn" [routerLink]="['/belajar', course.id, 'ujian']">
+            <app-icon name="flag" />{{ examLabel() }}
+          </a>
+        } @else {
+          <button type="button" class="btn soft" disabled>
+            <app-icon name="lock" />{{ preferences.text('Ujian terkunci', 'Exam locked') }}
+          </button>
+        }
+      </div>
+    </section>
+  </app-feature-page>
+} @else {
+  <app-feature-page [pageTitle]="preferences.text('Kategori tidak ditemukan', 'Category not found')"
+    [description]="preferences.text('Alamat ini tidak cocok dengan kategori mana pun.', 'This address does not match any category.')"
+    [group]="preferences.text('Belajar', 'Learn')">
+    <div class="card empty-state" role="alert">
+      <p>{{ preferences.text('Periksa kembali tautannya, atau pilih kategori dari beranda.', 'Check the link again, or choose a category from the home page.') }}</p>
+      <a class="btn" routerLink="/">{{ preferences.text('Kembali ke beranda', 'Back to home') }}</a>
+    </div>
+  </app-feature-page>
+}

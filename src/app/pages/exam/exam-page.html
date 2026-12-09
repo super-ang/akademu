@@ -1,0 +1,184 @@
+@if (course(); as course) {
+  <app-feature-page [pageTitle]="preferences.text('Ujian ' + course.name, course.name + ' exam')"
+    [description]="preferences.text('Kerjakan seluruh soal dalam waktu terbatas. Waktu baru berjalan setelah kamu mengonfirmasi.', 'Answer every question within the time limit. The timer only starts after you confirm.')"
+    [group]="preferences.text('Ujian akhir', 'Final exam')">
+    <div class="exam-toolbar">
+      <a class="back-link" [routerLink]="['/belajar', course.id]">
+        <app-icon class="back" name="chevron" />{{ preferences.text('Kembali ke daftar materi', 'Back to material list') }}
+      </a>
+      @if (!submitted()) {
+        <span class="badge" [class.info]="startedAt()">
+          {{ answeredCount() }}/{{ total() }} {{ preferences.text('dijawab', 'answered') }}
+        </span>
+      } @else {
+        <span class="badge success"><app-icon name="check" />{{ preferences.text('Ujian selesai', 'Exam completed') }}</span>
+      }
+    </div>
+
+    @if (resultAttempt(); as attempt) {
+      <app-practice-result [subject]="course.subject" [attempt]="attempt"
+        [resultTitle]="preferences.text('Hasil ujian akhir', 'Final exam result')"
+        [restartLabel]="preferences.text('Ulangi ujian', 'Retake exam')"
+        [lessonLink]="['/belajar', course.id]"
+        [lessonLabel]="preferences.text('Kembali ke daftar materi', 'Back to material list')"
+        (restart)="restart()" />
+    } @else {
+      <div class="exam-stage" [class.blurred]="introOpen()" [attr.inert]="introOpen() ? '' : null"
+        [attr.aria-hidden]="introOpen() ? 'true' : null">
+        <div class="mobile-bar">
+          <span class="mobile-timer" [class.urgent]="remainingSeconds() <= 300">
+            <app-icon name="clock" /><span class="sr-only">{{ preferences.text('Sisa waktu', 'Time left') }}</span>{{ timerText() }}
+          </span>
+          <span>{{ answeredCount() }}/{{ total() }} {{ preferences.text('dijawab', 'answered') }}</span>
+          <button type="button" class="btn soft small" (click)="showNumberList()">{{ preferences.text('Daftar soal', 'Question list') }}</button>
+        </div>
+
+        <div class="exam">
+          @if (current(); as question) {
+            <section class="card question-panel" aria-labelledby="exam-heading">
+              <div class="question-meta">
+                <h2 id="exam-heading" tabindex="-1">
+                  {{ preferences.text('Soal', 'Question') }} {{ currentIndex() + 1 }}
+                  <span>{{ preferences.text('dari', 'of') }} {{ total() }}</span>
+                </h2>
+                @if (currentSection(); as section) {
+                  <span class="badge section-badge">{{ section.name }}</span>
+                }
+                <span class="badge">{{ t(question.topic) }}</span>
+              </div>
+
+              @if (currentSection(); as section) {
+                <p class="instruction" dir="auto">{{ t(section.instruction) }}</p>
+              }
+              <p id="exam-prompt" class="question-prompt" dir="auto">
+                <app-question-text [text]="t(question.prompt)" />
+              </p>
+
+              <div class="options" role="radiogroup" aria-labelledby="exam-prompt">
+                @for (option of question.options; track $index; let o = $index) {
+                  <label class="option" [class.selected]="answers()[question.id] === o">
+                    <input type="radio" class="sr-only" [name]="'ujian-' + question.id"
+                      [checked]="answers()[question.id] === o" (change)="choose(question.id, o)" />
+                    <span class="bubble" [class.filled]="answers()[question.id] === o" aria-hidden="true">{{ letters[o] }}</span>
+                    <span class="option-text" dir="auto">{{ t(option) }}</span>
+                  </label>
+                }
+              </div>
+
+              <div class="question-nav">
+                <button type="button" class="btn soft" [disabled]="currentIndex() === 0" (click)="goTo(currentIndex() - 1)">
+                  <app-icon class="back" name="chevron" />{{ preferences.text('Sebelumnya', 'Previous') }}
+                </button>
+                @if (currentIndex() < total() - 1) {
+                  <button type="button" class="btn" (click)="goTo(currentIndex() + 1)">
+                    {{ preferences.text('Berikutnya', 'Next') }}<app-icon name="chevron" />
+                  </button>
+                } @else {
+                  <button type="button" class="btn" (click)="openSubmitDialog()">
+                    {{ preferences.text('Selesai, tinjau dan kirim', 'Done, review and submit') }}
+                  </button>
+                }
+              </div>
+            </section>
+          }
+
+          <aside class="card exam-status" [attr.aria-label]="preferences.text('Status pengerjaan', 'Progress')">
+            <div class="timer" [class.urgent]="remainingSeconds() <= 300">
+              <app-icon name="clock" />
+              <span class="timer-label">{{ preferences.text('Sisa waktu', 'Time left') }}</span>
+              <strong class="timer-value" role="timer">{{ timerText() }}</strong>
+            </div>
+            <p class="sr-only" role="status">{{ timeWarning() }}</p>
+            @if (timeWarning()) {
+              <p class="badge warning time-warning" aria-hidden="true">{{ timeWarning() }}</p>
+            }
+
+            <div class="progress">
+              <p>
+                <strong>{{ answeredCount() }}</strong> {{ preferences.text('dari', 'of') }} {{ total() }}
+                {{ preferences.text('soal dijawab', 'questions answered') }}
+              </p>
+              <div class="progress-track" role="progressbar" [attr.aria-valuenow]="answeredCount()"
+                aria-valuemin="0" [attr.aria-valuemax]="total()"
+                [attr.aria-label]="preferences.text('Progres menjawab', 'Answer progress')">
+                <span [style.width.%]="total() ? (answeredCount() / total()) * 100 : 0"></span>
+              </div>
+            </div>
+
+            <app-practice-navigator [subject]="course.subject" [answers]="answers()" [flagged]="noFlags"
+              [currentIndex]="currentIndex()" (select)="goTo($event, true)" />
+
+            <p class="start-note" role="status">
+              @if (!startedAt()) {
+                {{ preferences.text('Waktu belum berjalan. Konfirmasi dulu untuk memulai ujian.', 'The timer has not started. Confirm first to begin the exam.') }}
+              } @else {
+                {{ preferences.text('Ujian berlangsung. Jawaban tersimpan otomatis.', 'The exam is running. Answers are saved automatically.') }}
+              }
+            </p>
+            <div class="exam-actions">
+              <button type="button" class="btn" [disabled]="!startedAt()" (click)="openSubmitDialog()">
+                {{ preferences.text('Kirim jawaban', 'Submit answers') }}
+              </button>
+            </div>
+            <p class="storage-note">
+              {{ preferences.text('Jawaban dan waktu tersimpan di browser ini, jadi halaman aman dimuat ulang.', 'Answers and timing are stored in this browser, so reloading the page is safe.') }}
+            </p>
+          </aside>
+        </div>
+      </div>
+    }
+
+    <dialog #introDialog class="intro-dialog" aria-labelledby="intro-title" aria-describedby="intro-desc"
+      (cancel)="onIntroCancel($event)">
+      <p class="eyebrow">{{ course.name }} · {{ preferences.text('Ujian akhir', 'Final exam') }}</p>
+      <h2 id="intro-title">{{ preferences.text('Kerjakan ujian sekarang?', 'Start the exam now?') }}</h2>
+      <p id="intro-desc" class="muted">
+        {{ preferences.text('Waktu ' + course.examDurationMinutes + ' menit baru mulai berjalan setelah kamu menekan tombol di bawah. Soal di belakang modal ini sengaja diburamkan sampai ujian dimulai.', 'The ' + course.examDurationMinutes + '-minute timer starts only after you press the button below. The questions behind this dialog are deliberately blurred until the exam begins.') }}
+      </p>
+      <dl class="exam-summary">
+        <div><dt>{{ preferences.text('Soal', 'Questions') }}</dt><dd>{{ total() }}</dd></div>
+        <div><dt>{{ preferences.text('Waktu', 'Time') }}</dt><dd>{{ course.examDurationMinutes }} {{ preferences.text('menit', 'minutes') }}</dd></div>
+        <div><dt>{{ preferences.text('Mulai', 'Starts') }}</dt><dd>{{ preferences.text('Setelah konfirmasi', 'After confirmation') }}</dd></div>
+      </dl>
+      <div class="dialog-actions">
+        <button type="button" class="btn soft" (click)="cancelIntro()">{{ preferences.text('Nanti', 'Not now') }}</button>
+        <button type="button" class="btn" (click)="start()">{{ preferences.text('Ya, kerjakan sekarang', 'Yes, start now') }}</button>
+      </div>
+    </dialog>
+
+    <dialog #submitDialog class="submit-dialog" aria-labelledby="submit-title" aria-describedby="submit-desc">
+      <h2 id="submit-title">{{ preferences.text('Kirim jawaban sekarang?', 'Submit your answers now?') }}</h2>
+      <p id="submit-desc" class="muted">
+        {{ preferences.text('Setelah dikirim, jawaban tidak bisa diubah dan hasil beserta pembahasan langsung ditampilkan.', 'Once submitted, answers cannot be changed and the result with explanations is shown right away.') }}
+      </p>
+      <dl class="exam-summary">
+        <div><dt>{{ preferences.text('Dijawab', 'Answered') }}</dt><dd>{{ answeredCount() }}</dd></div>
+        <div><dt>{{ preferences.text('Belum dijawab', 'Not answered') }}</dt><dd>{{ unanswered().length }}</dd></div>
+      </dl>
+      @if (unanswered().length) {
+        <p class="jump-label">{{ preferences.text('Buka soal yang belum dijawab:', 'Open an unanswered question:') }}</p>
+        <ul class="jump-list">
+          @for (index of unanswered(); track index) {
+            <li>
+              <button type="button" class="number" (click)="reviewQuestion(index)"
+                [attr.aria-label]="preferences.text('Buka soal ' + (index + 1), 'Open question ' + (index + 1))">{{ index + 1 }}</button>
+            </li>
+          }
+        </ul>
+      }
+      <div class="dialog-actions">
+        <button type="button" class="btn soft" (click)="closeSubmitDialog()">{{ preferences.text('Periksa lagi', 'Keep reviewing') }}</button>
+        <button type="button" class="btn" (click)="confirmSubmit()">{{ preferences.text('Ya, kirim jawaban', 'Yes, submit answers') }}</button>
+      </div>
+    </dialog>
+  </app-feature-page>
+} @else {
+  <app-feature-page [pageTitle]="preferences.text('Kategori tidak ditemukan', 'Category not found')"
+    [description]="preferences.text('Alamat ini tidak cocok dengan kategori mana pun.', 'This address does not match any category.')"
+    [group]="preferences.text('Ujian akhir', 'Final exam')">
+    <div class="card empty-state" role="alert">
+      <p>{{ preferences.text('Periksa kembali tautannya, atau pilih kategori dari beranda.', 'Check the link again, or choose a category from the home page.') }}</p>
+      <a class="btn" routerLink="/">{{ preferences.text('Kembali ke beranda', 'Back to home') }}</a>
+    </div>
+  </app-feature-page>
+}

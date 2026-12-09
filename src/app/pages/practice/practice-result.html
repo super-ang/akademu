@@ -1,7 +1,7 @@
 <div class="results">
   <section class="card result-summary" aria-labelledby="result-heading">
     <div class="result-score">
-      <h2 id="result-heading" tabindex="-1">{{ preferences.text('Hasil latihan', 'Practice result') }}</h2>
+      <h2 id="result-heading" tabindex="-1">{{ resultTitle() ?? preferences.text('Hasil latihan', 'Practice result') }}</h2>
       @if (attempt().submitted?.reason === 'timeout') {
         <p class="feedback" role="status">
           {{ preferences.text('Waktu habis, jadi jawabanmu dikirim otomatis.', 'Time ran out, so your answers were submitted automatically.') }}
@@ -50,10 +50,10 @@
 
     <div class="result-actions">
       <button type="button" class="btn" (click)="restart.emit()">
-        <app-icon name="refresh" />{{ preferences.text('Ulangi latihan', 'Retake practice') }}
+        <app-icon name="refresh" />{{ restartLabel() ?? preferences.text('Ulangi latihan', 'Retake practice') }}
       </button>
-      <a class="btn soft" [routerLink]="['/materi', subject().id]">
-        <app-icon name="book" />{{ preferences.text('Baca materi lagi', 'Read the lesson again') }}
+      <a class="btn soft" [routerLink]="resolvedLessonLink()">
+        <app-icon name="book" />{{ lessonLabel() ?? preferences.text('Baca materi lagi', 'Read the lesson again') }}
       </a>
     </div>
   </section>

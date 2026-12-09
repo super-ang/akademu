@@ -1,62 +1,66 @@
-<header class="catalog-intro">
-  <div class="intro-text">
-    <h1>{{ preferences.text('Mau belajar apa hari ini?', 'What do you want to study today?') }}</h1>
-    <p class="muted">
-      {{ preferences.text('Pilih jenis ujian yang sedang kamu siapkan. Setiap materi punya dua tahap yang bisa kamu ulang kapan saja.', 'Pick the test you are preparing for. Every subject has two stages you can repeat at any time.') }}
+<section class="beranda-banner" aria-labelledby="banner-title">
+  <img class="banner-image" [src]="banner.imageUrl" [alt]="t(banner.imageAlt)" fetchpriority="high"
+    (error)="hideBrokenImage($event)" />
+  <span class="banner-overlay" aria-hidden="true"></span>
+  <div class="banner-content">
+    <p class="eyebrow">{{ preferences.text('Akademu · Latihan ujian terarah', 'Akademu · Focused exam practice') }}</p>
+    <h1 id="banner-title">{{ preferences.text('Belajar terarah, ujian lebih siap.', 'Focused learning, exam ready.') }}</h1>
+    <p>
+      {{ preferences.text('Ikuti materi secara berurutan, kerjakan tes pemahaman 10 soal di setiap materi, lalu buka ujian akhir setelah semuanya selesai.', 'Follow the materials in order, take a 10-question comprehension test in each one, then unlock the final exam once everything is complete.') }}
     </p>
+    <a class="btn banner-cta" href="#kategori">
+      {{ preferences.text('Pilih kategori belajar', 'Choose a learning category') }}
+      <app-icon name="chevron" />
+    </a>
   </div>
-  <ol class="stage-legend" [attr.aria-label]="preferences.text('Tahapan di setiap materi', 'Stages in every subject')">
-    <li>
-      <span class="bubble filled" aria-hidden="true">1</span>
-      <div>
-        <strong>{{ preferences.text('Belajar', 'Learn') }}</strong>
-        <p>{{ preferences.text('Penjelasan materi, contoh soal, dan pembahasannya.', 'Lesson explanations, worked examples, and their solutions.') }}</p>
-      </div>
-    </li>
-    <li>
-      <span class="bubble" aria-hidden="true">2</span>
-      <div>
-        <strong>{{ preferences.text('Kerjakan soal', 'Practice questions') }}</strong>
-        <p>{{ preferences.text('Soal bertimer dengan daftar nomor di samping. Simpan kapan saja, kirim saat siap.', 'Timed questions with a number list alongside. Save any time, submit when ready.') }}</p>
-      </div>
-    </li>
-  </ol>
-</header>
+</section>
 
-<section aria-labelledby="catalog-title">
-  <h2 id="catalog-title" class="catalog-title">{{ preferences.text('Pilihan ilmu', 'Subjects') }}</h2>
+<section id="kategori" class="catalog" aria-labelledby="catalog-title">
+  <header class="catalog-heading">
+    <p class="eyebrow">{{ preferences.text('Kategori belajar', 'Learning categories') }}</p>
+    <h2 id="catalog-title">{{ preferences.text('Mau belajar apa hari ini?', 'What do you want to study today?') }}</h2>
+    <p class="muted">
+      {{ preferences.text('Pilih satu kategori. Materi terbuka bertahap, jadi kamu tidak bisa melompat sebelum menyelesaikan materi sebelumnya.', 'Pick a category. Materials unlock in order, so you cannot skip ahead before finishing the previous one.') }}
+    </p>
+  </header>
+
   <ul class="subject-grid">
-    @for (subject of subjects; track subject.id) {
+    @for (course of courses; track course.id) {
       <li>
-        <article class="card subject-card" [attr.aria-labelledby]="'subject-' + subject.id">
-          <div class="subject-head">
-            <span class="subject-icon"><app-icon [name]="subject.icon" /></span>
-            <h3 [id]="'subject-' + subject.id">{{ subject.name }}</h3>
+        <article class="card subject-card" [attr.aria-labelledby]="'course-' + course.id">
+          <div class="course-media">
+            <app-icon class="media-icon" [name]="course.icon" />
+            <img [src]="course.imageUrl" [alt]="t(course.imageAlt)" loading="lazy" (error)="hideBrokenImage($event)" />
           </div>
-          <p class="subject-summary">{{ t(subject.summary) }}</p>
-          <p class="subject-audience">{{ t(subject.audience) }}</p>
-          <dl class="subject-facts">
-            <div><dt>{{ preferences.text('Soal', 'Questions') }}</dt><dd>{{ subject.questionCount }}</dd></div>
-            <div><dt>{{ preferences.text('Waktu', 'Time') }}</dt><dd>{{ subject.durationMinutes }} {{ preferences.text('menit', 'min') }}</dd></div>
-            <div><dt>{{ preferences.text('Bagian', 'Sections') }}</dt><dd>{{ subject.parts }}</dd></div>
-          </dl>
-          @if (statuses()[subject.id]; as status) {
-            <p class="subject-status" role="status">{{ status }}</p>
-          }
-          <div class="subject-actions">
-            <a class="btn" [routerLink]="['/materi', subject.id]"
-              [attr.aria-label]="preferences.text('Mulai dari materi ' + subject.name, 'Start with the ' + subject.name + ' lesson')">
-              <app-icon name="book" />{{ preferences.text('Mulai dari materi', 'Start with the lesson') }}
-            </a>
-            <a class="btn soft" [routerLink]="['/materi', subject.id, 'soal']"
-              [attr.aria-label]="preferences.text('Langsung kerjakan soal ' + subject.name, 'Go straight to ' + subject.name + ' practice')">
-              {{ preferences.text('Langsung ke soal', 'Go to practice') }}
+          <div class="course-body">
+            <div class="course-heading">
+              <span class="subject-icon"><app-icon [name]="course.icon" /></span>
+              <h3 [id]="'course-' + course.id">{{ course.name }}</h3>
+            </div>
+            <p class="course-tagline">{{ t(course.tagline) }}</p>
+            <p class="course-description">{{ t(course.description) }}</p>
+            @if (summaries()[course.id]; as summary) {
+              <div class="course-progress">
+                <div class="progress-track" role="progressbar" [attr.aria-valuenow]="summary.completed"
+                  aria-valuemin="0" [attr.aria-valuemax]="summary.total"
+                  [attr.aria-label]="preferences.text('Materi selesai', 'Materials completed')">
+                  <span [style.width.%]="summary.percent"></span>
+                </div>
+                <p class="course-status" role="status">{{ summary.label }}</p>
+              </div>
+            }
+          </div>
+          <div class="course-footer">
+            <a class="btn" [routerLink]="['/belajar', course.id]"
+              [attr.aria-label]="preferences.text('Mulai belajar ' + course.name, 'Start learning ' + course.name)">
+              {{ preferences.text('Mulai Belajar', 'Start Learning') }}
+              <app-icon name="chevron" />
             </a>
           </div>
         </article>
       </li>
     } @empty {
-      <li class="card empty">{{ preferences.text('Belum ada materi yang tersedia.', 'No subjects are available yet.') }}</li>
+      <li class="card empty">{{ preferences.text('Belum ada kategori yang tersedia.', 'No categories are available yet.') }}</li>
     }
   </ul>
 </section>

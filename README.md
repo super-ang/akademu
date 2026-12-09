@@ -1,6 +1,16 @@
 # Akademu
 
-Akademu adalah aplikasi latihan untuk Tes CPNS, TOEFL, dan Psikotest. Aplikasi menyediakan materi, contoh soal, latihan bertimer, penyimpanan jawaban selama tab terbuka, serta hasil dan pembahasan.
+Akademu adalah aplikasi latihan untuk Tes CPNS, TOEFL, dan Psikotest. Beranda menampilkan banner dan tiga kategori belajar. Setiap kategori berisi materi yang terbuka berurutan; setiap materi dimulai dengan penjelasan cara mengerjakan, lalu latihan 10 soal tanpa timer yang dilengkapi tombol Simpan dan Kirim. Ujian akhir baru terbuka setelah semua materi selesai, dan waktu ujian baru berjalan setelah kamu mengonfirmasi modal "Kerjakan ujian sekarang?".
+
+## Alur belajar
+
+1. Pilih kategori di beranda (CPNS, TOEFL, atau Psikotest).
+2. Baca materi dan cara mengerjakan soal terlebih dahulu.
+3. Kerjakan 10 soal latihan di panel samping. Simpan jawaban kapan saja, lalu kirim saat siap.
+4. Materi berikutnya terbuka setelah latihan dikirim. Materi yang sudah selesai tetap bisa dibuka untuk mengulas materi dan pembahasan.
+5. Setelah semua materi selesai, ujian akhir terbuka. Soal dan waktu ujian baru aktif setelah konfirmasi.
+
+Progres materi, jawaban ujian, dan waktu mulai disimpan di `localStorage` browser ini.
 
 ## Menjalankan lokal
 
@@ -13,9 +23,9 @@ npm start
 
 Buka `http://localhost:4200/`.
 
-## Login demo
+## Login demo halaman lama
 
-Paket materi dan latihan memiliki layar login demo:
+Route lama `/materi/:subjectId` dan `/materi/:subjectId/soal` masih tersedia dan memakai login demo:
 
 - Username: `academu`
 - Password: `P@ssw0rd312`
@@ -40,9 +50,10 @@ Hasil situs berada di `dist/akademu/browser`. Base path tersebut sesuai untuk pr
 
 ## Menambah materi
 
-1. Tambahkan ringkasan materi ke `SUBJECT_CATALOG` di `src/app/data/catalog.ts`.
-2. Tambahkan konten lengkap di file terkait dalam `src/app/data/`.
-3. Daftarkan subject di `src/app/data/subjects.ts`.
+1. Tambahkan kategori ringan beserta `materialIds` di `src/app/data/course-catalog.ts`.
+2. Tambahkan definisi materi (ringkasan dan soal yang dipakai) di `src/app/data/courses.ts`.
+3. Tambahkan bank soal di `src/app/data/cpns.ts`, `toefl.ts`, atau `psikotest.ts`.
+4. Daftarkan subject di `src/app/data/subjects.ts` bila membuat kategori baru.
 
 ## Validasi
 
@@ -51,3 +62,4 @@ npm test -- --watch=false
 npm run build
 npm run build:pages
 ```
+

@@ -19,10 +19,17 @@ export class PracticeResult {
   readonly subject = input.required<Subject>();
   readonly attempt = input.required<Attempt>();
   readonly restart = output<void>();
+  readonly resultTitle = input<string | null>(null);
+  readonly restartLabel = input<string | null>(null);
+  readonly lessonLink = input<string | readonly (string | number)[] | null>(null);
+  readonly lessonLabel = input<string | null>(null);
   readonly preferences = inject(LayoutPreferences);
   readonly letters = OPTION_LETTERS;
   readonly statusFilter = signal<'all' | 'review'>('all');
   readonly sectionFilter = signal<string>('all');
+  readonly resolvedLessonLink = computed(
+    () => this.lessonLink() ?? ['/materi', this.subject().id],
+  );
 
   readonly score = computed(() => scoreAnswers(this.subject(), this.attempt().answers));
   /** True when every point equals one correct answer, so the score reads as "correct answers". */

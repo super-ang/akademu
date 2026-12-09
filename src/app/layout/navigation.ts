@@ -8,11 +8,15 @@ export interface NavigationItem {
   children?: readonly NavigationItem[];
 }
 
-export const HOME_NAVIGATION: NavigationItem = { label: 'Home', path: '/', icon: 'dashboard' };
+export const HOME_NAVIGATION: NavigationItem = { label: 'Beranda', path: '/', icon: 'dashboard' };
 
 export const MAIN_NAVIGATION: readonly NavigationItem[] = [
   HOME_NAVIGATION,
-  ...SUBJECT_CATALOG.map((subject) => ({ label: subject.name, path: `/materi/${subject.id}`, icon: subject.icon })),
+  ...SUBJECT_CATALOG.map((subject) => ({
+    label: subject.name,
+    path: `/belajar/${subject.id}`,
+    icon: subject.icon,
+  })),
 ];
 export const UI_ELEMENT_NAVIGATION: readonly NavigationItem[] = [];
 export const COMPONENT_NAVIGATION: readonly NavigationItem[] = [];

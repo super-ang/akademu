@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 import { routes } from './app.routes';
-import { AUTH_STORAGE_KEY, AuthStore } from './auth/auth-store';
+import { AUTH_STORAGE_KEY } from './auth/auth-store';
 import { LAYOUT_STORAGE_KEY, LayoutPreferences } from './layout/layout-preferences';
 
 describe('Akademu shell', () => {
@@ -31,10 +31,10 @@ describe('Akademu shell', () => {
       root.querySelectorAll('app-sidebar nav .menu-item:not(.more-toggle)'),
       (item) => item.textContent?.trim(),
     );
-    const expected = ['Home', 'Tes CPNS', 'TOEFL', 'Psikotest'];
+    const expected = ['Beranda', 'Tes CPNS', 'TOEFL', 'Psikotest'];
 
-    expect(root.querySelector('main h1')?.textContent).toBe('Mau belajar apa hari ini?');
-    expect(Array.from(root.querySelectorAll('.subject-card h3'), (item) => item.textContent)).toEqual(expected.slice(1));
+    expect(root.querySelector('main h1')?.textContent).toBe('Belajar terarah, ujian lebih siap.');
+    expect(Array.from(root.querySelectorAll('.subject-card h3'), (item) => item.textContent)).toEqual(['CPNS', 'TOEFL', 'Psikotest']);
     expect(labels()).toEqual(expected);
     expect(root.querySelector('[data-panel="profile"], [data-panel="notifications"]')).toBeNull();
     expect(root.querySelector('[data-panel="settings"]')).not.toBeNull();
@@ -45,9 +45,8 @@ describe('Akademu shell', () => {
     expect(labels()).toEqual(expected);
   });
 
-  it('keeps the subject menu item active on its practice stage', async () => {
-    TestBed.inject(AuthStore).login('academu', 'P@ssw0rd312');
-    const harness = await RouterTestingHarness.create('/materi/toefl/soal');
+  it('keeps the subject menu item active on its course page', async () => {
+    const harness = await RouterTestingHarness.create('/belajar/toefl');
     const active = harness.routeNativeElement!.querySelector('app-sidebar .menu-item.active');
     expect(active?.textContent?.trim()).toBe('TOEFL');
   });

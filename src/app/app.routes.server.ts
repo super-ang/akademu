@@ -15,7 +15,19 @@ export const serverRoutes: ServerRoute[] = [
     getPrerenderParams: subjectParams,
   },
   {
+    path: 'belajar/:courseId/materi/:materialId',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'belajar/:courseId/ujian',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'belajar/:courseId',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: '**',
-    renderMode: RenderMode.Prerender
-  }
+    renderMode: RenderMode.Prerender,
+  },
 ];
